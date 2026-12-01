@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synonym Bingo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=M+PLUS+Rounded+1c:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful family game night, big friendly words for a 5th grader
+   IDEA: a real cardstock bingo card with translucent plastic counters and a draw pile
+   PICTURE: the draw card on its pile beside the 4x4 bingo card; chips drop on matches
+   COLOUR and TYPE: sunflower yellow ground, cobalt and tomato counters; Baloo 2 + M PLUS Rounded
+   LAYOUT: pile left, card right on wide screens; stacked pile over card on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd23f,#1f2235);--ink:light-dark(#1d1a2b,#f4f1ff);
+--card:light-dark(#fffdf6,#2d3152);--line:light-dark(#1d1a2b,#0c0e1c);
+--soft:light-dark(#fff3c2,#383d63);--mute:light-dark(#5b5470,#b9b4d2);
+--blue:light-dark(#2546d6,#6f8bff);--red:light-dark(#e23e31,#ff6b5e);--chip:var(--blue)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2","M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-image:radial-gradient(light-dark(#00000012,#ffffff0e) 2px,transparent 2.5px);background-size:22px 22px}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px) 48px}
+.ja{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:500}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+.btn{font:inherit;font-weight:700;font-size:18px;min-height:52px;padding:8px 22px;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);cursor:pointer;transition:transform .08s,box-shadow .08s;line-height:1.15}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn:focus-visible,.cell:focus-visible,.icon:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.btn.primary{background:var(--blue);color:#fff}.btn.alt{background:var(--red);color:#fff}
+.btn.small{min-height:44px;font-size:16px;padding:4px 14px;box-shadow:0 3px 0 var(--line)}
+.btn small{display:block;font-size:13px;opacity:.85}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,26px);box-shadow:0 8px 0 var(--line)}
+/* setup */
+.setup{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:start}
+.how{margin:8px 0 18px;padding-left:1.3em}.how li{margin:2px 0}.how .ja{display:block;font-size:13px;color:var(--mute)}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:700;margin-bottom:6px}legend .ja{font-size:13px;color:var(--mute);margin-left:6px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;min-height:56px;padding:8px 12px;border:3px solid var(--line);border-radius:14px;background:var(--soft);font-weight:700;line-height:1.2}
+.seg span small{display:block;font-family:"M PLUS Rounded 1c",sans-serif;font-size:13px;font-weight:500;opacity:.8;margin-top:2px}
+.seg input:checked+span{background:var(--blue);color:#fff}
+.seg input:focus-visible+span{outline:4px solid var(--red);outline-offset:2px}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.names input{font:inherit;font-size:16px;width:100%;min-height:48px;padding:6px 12px;border:3px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.check input{width:24px;height:24px;accent-color:var(--blue)}
+.go{width:100%;margin-top:6px;font-size:22px;min-height:60px}
+details{margin-top:22px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:6px 8px;border-bottom:2px solid var(--soft)}th{font-size:14px;color:var(--mute)}
+td.ja{font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}.note a{color:inherit}
+.preview{transform:rotate(2deg);max-width:420px;justify-self:center;width:100%}
+/* game */
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.pl{flex:1 1 150px;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 12px 10px;opacity:.55}
+.pl.act{opacity:1;box-shadow:0 4px 0 var(--line)}
+.pl b{display:flex;justify-content:space-between;gap:8px;font-size:16px}.pl b span{white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--c)}
+.play{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:32px;align-items:start}
+.drawzone{display:flex;flex-direction:column;align-items:center;gap:14px}
+.left{font-weight:700;color:var(--mute);font-size:15px}
+.pile{position:relative;width:min(100%,340px);perspective:800px}
+.pile::before,.pile::after{content:"";position:absolute;inset:0;border:3px solid var(--line);border-radius:22px;background:var(--soft)}
+.pile::before{transform:translate(10px,10px) rotate(3deg)}.pile::after{transform:translate(5px,5px) rotate(1.5deg)}
+.drawn{position:relative;z-index:1;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px 18px 22px;text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.drawn .lbl{font-size:14px;color:var(--mute);font-weight:600}
+#word{font-size:clamp(38px,9vw,58px);line-height:1.05;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+#jp{font-size:16px;color:var(--mute);min-height:1.4em}
+.drawn.flip{animation:flip .38s ease-out}
+@keyframes flip{from{transform:rotateY(85deg)}to{transform:none}}
+.icon{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.icon svg{width:22px;height:22px}
+#msg{min-height:3.2em;text-align:center;font-size:19px;font-weight:600;margin:0;max-width:360px;line-height:1.3}
+#msg.good{color:var(--blue)}#msg.bad{color:var(--red)}
+.acts{display:flex;flex-direction:column;gap:12px;width:min(100%,340px)}
+.acts .btn{width:100%}
+.board{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:14px;box-shadow:0 8px 0 var(--line)}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 6px 12px}
+.bhead b{font-size:22px;font-weight:800}.bhead span{color:var(--mute);font-size:15px;white-space:nowrap}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cell{position:relative;aspect-ratio:1;font:inherit;font-weight:700;font-size:clamp(16px,3.9vw,23px);border:3px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:4px;overflow:hidden;line-height:1.1}
+.cell span{position:relative;z-index:1;hyphens:manual;overflow-wrap:anywhere}
+.cell{padding:3px}
+.cell.m{font-size:clamp(14px,3.4vw,20px)}.cell.l{font-size:clamp(12px,2.9vw,17px)}
+.seg3 span{font-size:15px;padding:8px}
+#word.clue{font-size:clamp(21px,4.8vw,30px);line-height:1.2;font-weight:700;padding:0 30px}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cell.on{color:#fff;cursor:default}.cell.on span{text-shadow:0 1px 2px #0007}
+.cell.on::after{content:"";position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffffb0 0 9%,transparent 10%),color-mix(in srgb,var(--chip) 78%,transparent);box-shadow:inset 0 -6px 0 #0000002e,0 2px 0 #0003}
+.cell.drop::after{animation:drop .3s ease-out}
+@keyframes drop{from{transform:scale(1.7) translateY(-18px);opacity:0}to{transform:none;opacity:1}}
+.cell.win{background:light-dark(#ffe17d,#5a4e1c)}
+.cell.shake{animation:shake .32s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cell.hint,.btn.hint{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--red)}}
+/* end */
+.end{max-width:720px;margin:0 auto;text-align:center}
+.end .big{font-size:clamp(40px,9vw,52px);line-height:1.05;font-weight:800;margin:0}
+.end .who{font-size:24px;font-weight:700;margin:6px 0 14px}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:18px}
+.stats div{background:var(--soft);border-radius:12px;padding:6px 14px;font-weight:600}
+.stats b{font-size:22px;margin-right:4px}
+.end table{text-align:left;margin-bottom:20px}
+.endacts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+@media(max-width:760px){.setup,.play{grid-template-columns:minmax(0,1fr);gap:20px}.preview{order:-1;max-width:300px}.drawn{min-height:150px;padding:14px}.cell{aspect-ratio:6/5}#msg{min-height:2.6em}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:2px solid var(--soft)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><h1 id="title">Synonym Bingo!</h1><button class="btn small" id="quit" hidden>Quit</button></header>
+
+<section id="setup">
+ <div class="setup">
+  <div class="panel">
+   <h2 id="lead">Find the word that means the same thing</h2>
+   <ol class="how">
+    <li>Draw a card and read it out loud.<span class="ja">カードを引いて、声に出して読もう</span></li>
+    <li>Tap the matching word on your bingo card.<span class="ja">合う単語をビンゴカードでタップ</span></li>
+    <li>Not there? Tap "Not on my card."<span class="ja">なければ「Not on my card」</span></li>
+    <li>Cover your card to win!<span class="ja">カードがうまったら勝ち！</span></li>
+   </ol>
+   <form id="opts">
+    <fieldset><legend>Word set<span class="ja">単語セット</span></legend>
+     <div class="seg seg3">
+      <label><input type="radio" name="set" value="syn"><span>Synonyms<small>同義語</small></span></label>
+      <label><input type="radio" name="set" value="body"><span>Body systems<small>体のしくみ</small></span></label>
+      <label><input type="radio" name="set" value="life"><span>Living things<small>細胞・生態系</small></span></label>
+     </div></fieldset>
+    <fieldset><legend>Players<span class="ja">人数</span></legend>
+     <div class="seg">
+      <label><input type="radio" name="mode" value="1"><span>1 player<small>ひとりで</small></span></label>
+      <label><input type="radio" name="mode" value="2"><span>2 players<small>ふたりで（交代で）</small></span></label>
+     </div></fieldset>
+    <fieldset id="namebox"><legend>Names<span class="ja">名前</span></legend>
+     <div class="names"><input id="n1" maxlength="12" aria-label="Player 1 name"><input id="n2" maxlength="12" aria-label="Player 2 name"></div></fieldset>
+    <fieldset><legend>To win<span class="ja">勝ちの条件</span></legend>
+     <div class="seg">
+      <label><input type="radio" name="goal" value="full"><span>Full card<small>全部うめる（16個）</small></span></label>
+      <label><input type="radio" name="goal" value="line"><span>One line<small>1列そろえる</small></span></label>
+     </div></fieldset>
+    <label class="check"><input type="checkbox" id="jpopt"> Show Japanese hints <span class="ja">日本語ヒント</span></label>
+    <button class="btn primary go" type="submit">Start!</button>
+   </form>
+   <details><summary>All 32 cards<span class="ja">&nbsp;単語リスト</span></summary>
+    <table class="stack" id="list"><thead><tr><th>Card</th><th>Bingo word</th><th>日本語</th></tr></thead><tbody></tbody></table>
+    <p class="note" id="note"></p>
+   </details>
+  </div>
+  <div class="board preview" aria-hidden="true"><div class="bhead"><b>Sample card</b><span>4 × 4</span></div><div class="cells" id="sample"></div></div>
+ </div>
+</section>
+
+<section id="game" hidden>
+ <div class="hud" id="hud"></div>
+ <div class="play">
+  <div class="drawzone">
+   <div class="left"><span id="left">0</span> cards left in the pile</div>
+   <div class="pile"><div class="drawn" id="drawn">
+    <span class="lbl" id="lbl">Synonym card</span><b id="word"></b><span id="jp" class="ja"></span>
+    <button class="icon" id="say" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+   </div></div>
+   <p id="msg" aria-live="polite"></p>
+   <div class="acts">
+    <button class="btn alt" id="none">Not on my card<small class="ja">カードにない</small></button>
+    <button class="btn primary" id="next" hidden>Next card →</button>
+   </div>
+  </div>
+  <div class="board" id="board"><div class="bhead"><b id="bname"></b><span id="bgoal"></span></div><div class="cells" id="cells"></div></div>
+ </div>
+</section>
+
+<section id="end" hidden>
+ <div class="panel end">
+  <p class="big">Synonym Bingo!</p>
+  <p class="who" id="winner"></p>
+  <div class="stats" id="stats"></div>
+  <h2>Words you matched<span class="ja" style="font-size:14px;margin-left:8px">見つけた単語</span></h2>
+  <table class="stack" id="learned"><thead><tr><th>Card</th><th>Bingo word</th><th>日本語</th></tr></thead><tbody></tbody></table>
+  <div class="endacts"><button class="btn primary" id="again">Play again</button><button class="btn" id="back">Change settings</button></div>
+ </div>
+</section>
+</div>
+
+<script>
+{
+const SETS={
+ body:{title:'Body Systems Bingo!',lead:'Match each clue to a body part or system',lbl:'Clue card',find:'find the matching word',note:'Based on the 5th-grade Living Systems notebook (body systems).',P:[
+ ["Pumps blood through your whole body","heart","心臓"],["Carries oxygen and nutrients to every cell","blood","血液"],["Tubes that carry blood around your body","blood vessels","血管"],["O₂ goes into the blood here, and CO₂ comes out","lungs","肺"],["The windpipe: carries air down to the lungs","trachea","気管"],["Tiny branching tubes inside the lungs","bron|chioles","細気管支"],["Tiny air sacs where gases are exchanged","alveoli","肺胞"],["Muscle under the lungs that helps you breathe","dia|phragm","横隔膜"],["The gas you breathe IN","oxygen","酸素（O₂）"],["The gas you breathe OUT","CO₂","二酸化炭素"],["System that moves blood, oxygen and nutrients","circu|latory","循環器系"],["System that brings in O₂ and gets rid of CO₂","respi|ratory","呼吸器系"],["System that breaks food down into nutrients","diges|tive","消化器系"],["System that gives your body structure","skeletal","骨格系"],["System that pulls on bones to move you","muscular","筋肉系"],["System that sends messages around your body","nervous","神経系"],["Control center of the body","brain","脳"],["Bundle of nerves protected by the spine","spinal cord","せきずい"],["A nerve cell that carries messages","neuron","神経細胞"],["Bones that protect your brain","skull","頭がい骨"],["Bones that protect your heart and lungs","rib cage","ろっ骨"],["The small bones that make up your spine","verte|brae","背骨の骨"],["Connects bone to bone","liga|ment","じん帯"],["Soft cushion between bones","carti|lage","軟骨"],["Inside bones; makes red blood cells","marrow","骨髄"],["Thigh bone, the longest bone in your body","femur","大たい骨"],["Tube that moves food from mouth to stomach","esoph|agus","食道"],["Mashes food with muscles and acid","stomach","胃"],["Absorbs nutrients into the blood","small intes|tine","小腸"],["Absorbs water from leftover food","large intes|tine","大腸"],["Digestion starts here, with chewing","mouth","口"],["A group of the same cells working together","tissue","組織"]]},
+ life:{title:'Living Things Bingo!',lead:'Match each clue to the right science word',lbl:'Clue card',find:'find the matching word',note:'Based on the 5th-grade Living Systems notebook (cells, traits, ecosystems).',P:[
+ ["The smallest unit of life","cell","細胞"],["Made of just one cell","uni|cellular","単細胞"],["Made of many cells","multi|cellular","多細胞"],["One-celled organism that changes shape to move","amoeba","アメーバ"],["One-celled organism covered in tiny hairs","para|mecium","ゾウリムシ"],["One-celled organism with a tail and an eyespot","euglena","ミドリムシ"],["Tiny one-celled living things found everywhere","bacteria","細菌"],["Any living thing","organism","生き物"],["Getting rid of wastes","excre|tion","排出"],["Make more of your own kind","repro|duce","子孫を残す"],["A trait passed from parents to offspring","inher|ited","遺伝する特徴"],["A trait you get during your life, like a scar","acquired","後から得た特徴"],["A behavior an animal is born knowing","instinct","本能"],["A behavior gained by experience, like tying shoes","learned","学習した行動"],["Makes its own food, like a plant","producer","生産者"],["Must eat other living things for energy","consumer","消費者"],["Breaks down dead plants and animals","decom|poser","分解者"],["Eats only plants","herbi|vore","草食動物"],["Eats only animals","carni|vore","肉食動物"],["Eats plants and animals","omni|vore","雑食動物"],["How plants make food using sunlight","photo|syn|thesis","光合成"],["Who eats who, in order","food chain","食物連鎖"],["Where the energy in a food chain starts","sunlight","日光"],["What decomposers return to the soil","nutrients","栄養分"],["Mushrooms belong to this group","fungi","菌類"],["The gas plants take IN to make food","CO₂","二酸化炭素"],["The gas plants give OFF","oxygen","酸素"],["Cold, treeless land with frozen ground","tundra","ツンドラ"],["Very dry land where cactus grow","desert","砂漠"],["Cold forest of evergreen trees","taiga","タイガ（針葉樹林）"],["Forest where trees drop their leaves in fall","decid|uous","落葉樹林"],["Where a river meets the ocean","estuary","河口"]]}
+};
+SETS.syn={title:'Synonym Bingo!',lead:'Find the word that means the same thing',lbl:'Synonym card',find:'find the synonym',note:'Words from <a href="https://www.fcrr.org/sites/g/files/upcbnu2836/files/media/PDFs/student_center_activities/45_word_knowledge/45_v001_synonym_bingo.pdf">FCRR Synonym Bingo (Grades 4–5)</a>. Pairs matched from the card lists.',P:null};
+SETS.syn.P=[["all","every","すべて"],["sick","ill","病気の"],["yell","shout","さけぶ"],["shut","close","閉める"],["consent","agree","賛成する"],["cure","heal","治す"],["tardy","late","遅れた"],["complete","finish","終える"],["find","locate","見つける"],["fix","mend","直す"],["breakable","fragile","こわれやすい"],["frequent","often","よくある・たびたび"],["leave","go","去る・行く"],["possess","own","持っている"],["assist","help","助ける"],["construct","build","建てる"],["start","begin","始める"],["couple","pair","2つ・ひと組"],["place","put","置く"],["correct","right","正しい"],["conceal","hide","かくす"],["mistake","error","まちがい"],["courageous","brave","勇気のある"],["permit","allow","許す"],["end","stop","終わる・止める"],["close by","near","近くに"],["desire","want","ほしいと思う"],["immense","huge","とても大きい"],["slender","thin","細い"],["present","gift","おくりもの"],["attempt","try","やってみる"],["under","below","下に"]];
+const $=id=>document.getElementById(id);
+const range=n=>[...Array(n).keys()];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LINES=[...range(4).map(r=>range(4).map(c=>r*4+c)),...range(4).map(c=>range(4).map(r=>r*4+c)),[0,5,10,15],[3,6,9,12]];
+const COL=['var(--blue)','var(--red)'];
+let opt={set:'syn',mode:1,goal:'full',jp:true,names:['Player 1','Player 2']};
+try{const o=JSON.parse(localStorage.getItem('synbingo')||'null');if(o)opt=Object.assign(opt,o)}catch(e){}
+if(!SETS[opt.set])opt.set='syn';
+let S=null,SET=SETS[opt.set],P=SET.P;
+const plain=s=>s.replace(/\|/g,'');
+const soft=s=>esc(s).replace(/\|/g,'&shy;');
+const sz=s=>{const n=Math.max(...plain(s).split(' ').map(w=>w.length));return n>7?' l':n>5?' m':''};
+const f=$('opts');
+f.set.value=opt.set;f.mode.value=String(opt.mode);f.goal.value=opt.goal;$('jpopt').checked=opt.jp;$('n1').value=opt.names[0];$('n2').value=opt.names[1];
+const row=i=>`<tr><td>${esc(P[i][0])}</td><td><b>${esc(plain(P[i][1]))}</b></td><td class="ja">${esc(P[i][2])}</td></tr>`;
+function useSet(id){
+ SET=SETS[id]||SETS.syn;P=SET.P;
+ $('title').textContent=SET.title;$('lead').textContent=SET.lead;$('note').innerHTML=SET.note;
+ $('list').tBodies[0].innerHTML=range(32).map(row).join('');
+ $('sample').innerHTML=[0,6,14,22,3,17,25,9,28,1,19,30,11,24,5,31].map((i,k)=>`<div class="cell${[1,4,10,15,12].includes(k)?' on':''}${sz(P[i][1])}"><span>${soft(P[i][1])}</span></div>`).join('');
+}
+const syncForm=()=>{$('namebox').hidden=f.mode.value!=='2';useSet(f.set.value)};syncForm();
+f.addEventListener('change',syncForm);
+const show=id=>{for(const s of ['setup','game','end'])$(s).hidden=s!==id;$('quit').hidden=id!=='game';window.scrollTo(0,0)};
+const cur=()=>S.players[S.cur];
+const setMsg=(h,c)=>{const m=$('msg');m.innerHTML=h;m.className=c||''};
+const pair=i=>P===SETS.syn.P?`<b>${esc(P[i][0])}</b> = <b>${esc(P[i][1])}</b>`:`<b>${esc(plain(P[i][1]))}</b>: ${esc(P[i][0])}`;
+
+function start(){
+ opt={set:f.set.value,mode:+f.mode.value,goal:f.goal.value,jp:$('jpopt').checked,names:[$('n1').value.trim()||'Player 1',$('n2').value.trim()||'Player 2']};
+ try{localStorage.setItem('synbingo',JSON.stringify(opt))}catch(e){}
+ useSet(opt.set);$('lbl').textContent=SET.lbl;$('word').className=SET===SETS.syn?'':'clue';
+ const order=shuffle(range(32));
+ const boards=opt.mode===1?[order.slice(0,16)]:[order.slice(0,16),order.slice(16)];
+ S={players:boards.map((b,n)=>({name:opt.mode===1?'You':opt.names[n],cells:b.map(i=>({i,on:false})),miss:0,found:[]})),deck:shuffle(range(32)),cur:0,card:null,phase:'guess',tries:0,drawn:0,win:null};
+ show('game');draw();
+}
+function draw(){
+ if(!S.deck.length){finish(null);return}
+ S.card=S.deck.shift();S.drawn++;S.phase='guess';S.tries=0;
+ $('word').textContent=P[S.card][0];$('jp').textContent=opt.jp?P[S.card][2]:'';$('left').textContent=S.deck.length;
+ const d=$('drawn');d.classList.remove('flip');void d.offsetWidth;d.classList.add('flip');
+ $('none').hidden=false;$('next').hidden=true;$('none').classList.remove('hint');
+ renderBoard();renderHud();
+ setMsg(S.players.length>1?`${esc(cur().name)}, ${SET.find}!`:`${SET.find[0].toUpperCase()+SET.find.slice(1)} on your card!`);
+}
+function renderHud(){
+ $('hud').innerHTML=S.players.map((p,n)=>{const c=p.cells.filter(x=>x.on).length;return `<div class="pl${n===S.cur?' act':''}" style="--c:${COL[n]}"><b>${esc(p.name)}<span>${c} / 16</span></b><div class="bar"><i style="width:${c/16*100}%"></i></div></div>`}).join('');
+}
+function renderBoard(drop){
+ const p=cur();
+ $('board').style.setProperty('--chip',COL[S.cur]);
+ $('bname').textContent=S.players.length>1?`${p.name}'s card`:'Your card';
+ $('bgoal').textContent=opt.goal==='full'?'Cover all 16':'Get one line';
+ $('cells').innerHTML=p.cells.map((c,k)=>`<button class="cell${c.on?' on':''}${k===drop?' drop':''}${S.win&&S.win.includes(k)?' win':''}${sz(P[c.i][1])}" data-k="${k}" aria-pressed="${c.on}"><span>${soft(P[c.i][1])}</span></button>`).join('');
+}
+function checkWin(p){
+ const on=p.cells.map(c=>c.on);
+ if(opt.goal==='full')return on.every(Boolean)?range(16):null;
+ return LINES.find(l=>l.every(k=>on[k]))||null;
+}
+function hint(){
+ const k=cur().cells.findIndex(c=>c.i===S.card&&!c.on);
+ if(k>=0){const b=$('cells').children[k];b&&b.classList.add('hint');return 'Hint: look at the glowing square!'}
+ $('none').classList.add('hint');return "Hint: maybe it's not on your card!";
+}
+function result(){
+ S.phase='result';$('none').hidden=true;$('next').hidden=false;$('left').textContent=S.deck.length;
+ $('next').textContent=S.players.length>1?`${S.players[1-S.cur].name}'s turn →`:'Next card →';
+ renderHud();try{$('next').focus({preventScroll:true})}catch(e){}
+}
+function tap(k){
+ if(!S||S.phase!=='guess')return;
+ const p=cur(),c=p.cells[k];if(!c||c.on)return;
+ if(c.i===S.card){
+  c.on=true;p.found.push(S.card);
+  const w=checkWin(p);
+  if(w){S.win=w;S.phase='done';renderBoard(k);renderHud();$('none').hidden=true;setMsg(`Yes! ${pair(S.card)} — BINGO!`,'good');setTimeout(()=>finish(p),1300);return}
+  renderBoard(k);setMsg(`Yes! ${pair(S.card)}`,'good');result();
+ }else{
+  p.miss++;S.tries++;
+  const b=$('cells').children[k];b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+  setMsg(S.tries>=2?hint():SET===SETS.syn?`Not quite — <b>${esc(P[c.i][1])}</b> doesn't mean <b>${esc(P[S.card][0])}</b>. Try again!`:`Not quite — it's not <b>${esc(plain(P[c.i][1]))}</b>. Try again!`,'bad');
+ }
+}
+function notHere(){
+ if(!S||S.phase!=='guess')return;
+ const p=cur();
+ if(p.cells.some(c=>c.i===S.card&&!c.on)){p.miss++;S.tries++;setMsg(S.tries>=2?hint():"Look again — it's on your card!",'bad');return}
+ if(S.players.length>1){S.deck.push(S.card);setMsg("Right, it's not on your card. It goes to the bottom of the pile.",'good')}
+ else setMsg(`Right, not on your card. (${pair(S.card)})`,'good');
+ result();
+}
+function finish(p){
+ show('end');
+ $('winner').textContent=!p?'Out of cards!':S.players.length>1?`${p.name} wins!`:'You did it!';
+ $('stats').innerHTML=`<div><b>${S.drawn}</b>cards drawn</div>`+S.players.map(x=>`<div><b>${x.miss}</b>${S.players.length>1?esc(x.name)+"'s ":''}mistakes</div>`).join('');
+ const all=S.players.flatMap(x=>x.found);
+ $('learned').tBodies[0].innerHTML=all.map(row).join('');
+}
+f.addEventListener('submit',e=>{e.preventDefault();start()});
+$('cells').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)tap(+b.dataset.k)});
+$('none').addEventListener('click',notHere);
+$('next').addEventListener('click',()=>{if(S.players.length>1)S.cur=1-S.cur;draw()});
+$('again').addEventListener('click',start);
+$('back').addEventListener('click',()=>show('setup'));
+$('quit').addEventListener('click',()=>{S=null;show('setup')});
+if(!('speechSynthesis' in window))$('say').hidden=true;
+$('say').addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(P[S.card][0]);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}});
+}
+</script>
+</body>
+</html>
